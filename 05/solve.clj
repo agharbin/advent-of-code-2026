@@ -37,7 +37,7 @@
     [:mult n] (str (* (parse-long n) (parse-long s)))
     [:div n] (str (quot (parse-long s) (parse-long n)))
     [:swap n m] (s/replace s n m)
-    [:append n] (if (= "0"s) n (str s n))))
+    [:append n] (if (= "0" s) n (str s n))))
 
 (defn solve []
   (loop [q (conj clojure.lang.PersistentQueue/EMPTY [0 "0"])
@@ -63,7 +63,7 @@
                  [:mult n] (str (* (parse-long n) (parse-long s)))
                  [:div n] (str (quot (parse-long s) (parse-long n)))
                  [:swap n m] (s/replace s n m)
-                 [:append n] (if (= "0"s) n (str s n)))]
+                 [:append n] (if (= "0" s) n (str s n)))]
     (if (< 9999 (parse-long result))
       s
       result)))
