@@ -14,9 +14,9 @@
     [(parse-long source) (map parse-long dests)]))
 
 (defn parse-input [i]
-  (->> i
-       s/split-lines
-       (map parse-line)))
+  "Parse input into list of [x y] pairs, where x is the source and y is a list of
+  reachable destinations."
+  (->> (s/split-lines i) (map parse-line)))
 
 (def input (->> (slurp input-filename) parse-input))
 
@@ -26,13 +26,12 @@
   (for [x r] [[f x] [x f]]))
 
 (def adjacency-map
-  "Computes map of nodes to set of adjacent nodes from input."
-  (loop [result {}
-         links (apply concat (mapcat link-pairs input))]
+  "Computes map of nodes to set of adjacent nodes, including both forward and backward links."
+  (let [links (apply concat (mapcat link-pairs input))]
     (reduce (fn [m [x y]] (if (m x) (update m x #(conj % y)) (conj m [x #{y}]))) {} links)))
 
 (defn compute-distances [start-node]
-  "Computes Manhattan distance using BFS."
+  "Computes Manhattan distances from start-node to all destination nodes using BFS."
   (loop [q (conj clojure.lang.PersistentQueue/EMPTY [0 start-node])
          result {}]
     (if (seq q)
@@ -51,7 +50,6 @@
   "Find all 4 corners by looking for nodes with only 2 adjacencies. Compute distances
   to all nodes from corners. The center is equidistant from all corners."
   (let [nodes (keys adjacency-map)
-        [c1 c2 c3 c4] corners
         [c1-dists c2-dists c3-dists c4-dists] corner-dists]
     (first
       (filter (fn [x] (= (c1-dists x) (c2-dists x) (c3-dists x) (c4-dists x))) nodes))))
@@ -75,7 +73,7 @@
 
 (defn compute-positions [assignment]
   "Given an assignment of corners to one of [1 1] [-1 -1] [-1 1] [1 -1] and starting from
-   node one and its known position, compute the implied positions of all other nodes."
+   node 1 and its known position, compute the implied positions of all other nodes using BFS."
   (loop [q (conj clojure.lang.PersistentQueue/EMPTY [one-position 1])
            result {}]
       (if (seq q)
