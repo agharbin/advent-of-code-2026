@@ -75,7 +75,7 @@
   "Given an assignment of corners to one of [1 1] [-1 -1] [-1 1] [1 -1] and starting from
    node 1 and its known position, compute the implied positions of all other nodes using BFS."
   (loop [q (conj clojure.lang.PersistentQueue/EMPTY [one-position 1])
-           result {}]
+         result {}]
       (if (seq q)
         (let [[pos node] (peek q)
               adjacent-nodes (adjacency-map node)]
