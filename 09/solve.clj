@@ -56,8 +56,8 @@
     (first s)))
 
 (defn collapse-neighbor [grid pos direction]
-  "Given a position and direction, find the neighboring trace. If `pos` is a set of possibilities,
-  remove any possibilities incompatible with that neighbor."
+  "Given a position and direction, find the neighboring trace. If neighbor is a set of possibilities,
+  remove any possibilities incompatible with the trace at `pos`."
   (let [trace (get-in grid pos \#)
         neighbor-coords (u/vector+ pos (vectors direction))
         neighbor-trace (get-in grid neighbor-coords \#)]
