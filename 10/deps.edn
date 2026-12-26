@@ -1,0 +1,5 @@
+{:deps
+  {util/util {:local/root "../../util"}
+   org.clojure/data.priority-map {:mvn/version "1.1.0"}}
+ :aliases
+  {:big-mem {:jvm-opts ["-Xmx8g"]}}}
