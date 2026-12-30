@@ -56,8 +56,9 @@
   [op range]
   (vec (sort (map op range))))
 
-(defn ranges-op [op ranges]
+(defn ranges-op
   "Apply an operation to a set of ranges."
+  [op ranges]
   (into #{} (map #(range-op op %) ranges)))
 
 (defn range-union
@@ -92,9 +93,10 @@
   [r xs]
   (range-union-all (into #{} (mapcat #(range-intersect r %) xs))))
 
-(defn apply-operation [ranges op]
+(defn apply-operation
   "Apply the inverse of each transformation, keeping the results that intersect with the given constraint.
   Union the result with the untransformed result intersected with the converse constraint."
+  [ranges op]
   (m/match op
     [\+ x] (ranges-op (fn [y] (- y x)) ranges)
     [\- x] (ranges-op (fn [y] (- x y)) ranges)
