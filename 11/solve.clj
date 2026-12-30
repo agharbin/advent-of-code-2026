@@ -5,7 +5,7 @@
 
 ;; Input
 
-(def input-filename "input.dat")
+(def input-filename "sample.dat")
 
 (def re-add #"acc = acc (\+|\-) (-?\d+)")
 (def re-sub #"acc = (-?\d+) (\+|\-) acc")
@@ -93,33 +93,44 @@
   [r xs]
   (range-union-all (into #{} (mapcat #(range-intersect r %) xs))))
 
+(defn apply-op-less-than
+  [ranges boundary op]
+  (->>
+    (concat
+      (intersect-seq [Long/MIN_VALUE (dec boundary)] (ranges-op op ranges))
+      (intersect-seq [boundary Long/MAX_VALUE] ranges))
+    (into #{})
+    range-union-all))
+
+(defn apply-op-greater-than
+  [ranges boundary op]
+  (->>
+    (concat
+      (intersect-seq [(inc boundary) Long/MAX_VALUE] (ranges-op op ranges))
+      (intersect-seq [Long/MIN_VALUE boundary] ranges))
+    (into #{})
+    range-union-all))
+
+(defn inv-add-op
+  [x]
+  (fn [y] (- y x)))
+
+(defn inv-sub-op
+  [x]
+  (fn [y] (- x y)))
+
 (defn apply-operation
-  "Apply the inverse of each transformation, keeping the results that intersect with the given constraint.
-  Union the result with the untransformed result intersected with the converse constraint."
+  "Apply the inverse of each transformation to all ranges, keeping the results that intersect
+  with the given constraint. Union the result with the untransformed result intersected with the
+  converse constraint."
   [ranges op]
   (m/match op
-    [\+ x] (ranges-op (fn [y] (- y x)) ranges)
-    [\- x] (ranges-op (fn [y] (- x y)) ranges)
-    [\+ x \< y] (range-union-all
-                  (into #{}
-                    (concat
-                      (intersect-seq [Long/MIN_VALUE (dec y)] (ranges-op (fn [z] (- z x)) ranges))
-                      (intersect-seq [y Long/MAX_VALUE] ranges))))
-    [\+ x \> y] (range-union-all
-                  (into #{}
-                    (concat
-                      (intersect-seq [(inc y) Long/MAX_VALUE] (ranges-op (fn [z] (- z x)) ranges))
-                      (intersect-seq [Long/MIN_VALUE y] ranges))))
-    [\- x \< y] (range-union-all
-                  (into #{}
-                    (concat
-                      (intersect-seq [Long/MIN_VALUE (dec y)] (ranges-op (fn [z] (- x z)) ranges))
-                      (intersect-seq [y Long/MAX_VALUE] ranges))))
-    [\- x \> y] (range-union-all
-                  (into #{}
-                    (concat
-                      (intersect-seq [(inc y) Long/MAX_VALUE] (ranges-op (fn [z] (- x z)) ranges))
-                      (intersect-seq [Long/MIN_VALUE y] ranges))))))
+    [\+ x] (ranges-op (inv-add-op x) ranges)
+    [\- x] (ranges-op (inv-sub-op x) ranges)
+    [\+ x \< y] (apply-op-less-than ranges y (inv-add-op x))
+    [\+ x \> y] (apply-op-greater-than ranges y (inv-add-op x))
+    [\- x \< y] (apply-op-less-than ranges y (inv-sub-op x))
+    [\- x \> y] (apply-op-greater-than ranges y (inv-sub-op x))))
 
 (defn solve-2 []
   (let [result (reduce apply-operation #{[2026 2026]} (reverse input))]
